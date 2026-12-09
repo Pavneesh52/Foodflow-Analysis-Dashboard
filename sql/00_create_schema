@@ -1,0 +1,54 @@
+-- ============================================================
+-- FoodFlow | 00_create_schema.sql   (SQLite / DB Browser for SQLite)
+-- Run this FIRST on an empty database. It creates the 4 raw tables.
+-- Then import the 4 CSV files (see README.md, Step 3).
+-- ============================================================
+
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+    user_id              TEXT PRIMARY KEY,
+    signup_date          TEXT NOT NULL,      -- 'YYYY-MM-DD'
+    city                 TEXT,
+    acquisition_channel  TEXT,
+    device               TEXT
+);
+
+CREATE TABLE sessions (
+    session_id     TEXT PRIMARY KEY,
+    user_id        TEXT,
+    session_start  TEXT,                     -- 'YYYY-MM-DD HH:MM:SS'
+    device         TEXT
+);
+
+CREATE TABLE events (
+    event_id         TEXT PRIMARY KEY,
+    session_id       TEXT,
+    user_id          TEXT,
+    event_type       TEXT,    -- app_open, restaurant_view, add_to_cart, checkout_started, payment_completed, payment_failed
+    event_timestamp  TEXT,    -- 'YYYY-MM-DD HH:MM:SS'
+    restaurant_id    TEXT,
+    payment_method   TEXT,    -- only filled for payment events
+    failure_reason   TEXT     -- only filled for payment_failed
+);
+
+CREATE TABLE orders (
+    order_id        TEXT PRIMARY KEY,
+    user_id         TEXT,
+    session_id      TEXT,
+    order_date      TEXT,
+    order_value     REAL,
+    delivery_fee    REAL,
+    payment_method  TEXT,
+    order_status    TEXT
+);
+
+CREATE INDEX idx_sessions_user  ON sessions(user_id);
+CREATE INDEX idx_events_session ON events(session_id);
+CREATE INDEX idx_events_user    ON events(user_id);
+CREATE INDEX idx_events_type    ON events(event_type);
+CREATE INDEX idx_orders_user    ON orders(user_id);
+CREATE INDEX idx_orders_session ON orders(session_id);
