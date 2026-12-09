@@ -1,0 +1,40 @@
+"""
+Optional helper: rebuilds foodflow.db from the CSVs + SQL files and re-exports
+the dashboard CSVs. You do NOT need this if you use the ready-made foodflow.db
+or follow the manual DB Browser steps in README.md.
+Run:  python build_database.py
+"""
+import csv, os, sqlite3
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+DB = os.path.join(ROOT, "foodflow.db")
+if os.path.exists(DB):
+    os.remove(DB)
+con = sqlite3.connect(DB)
+
+def run_sql(name):
+    with open(os.path.join(ROOT, "sql", name), encoding="utf-8") as f:
+        con.executescript(f.read())
+
+run_sql("00_create_schema.sql")
+for table in ["users", "sessions", "events", "orders"]:
+    with open(os.path.join(ROOT, "data", f"{table}.csv"), newline="", encoding="utf-8") as f:
+        r = csv.reader(f)
+        header = next(r)
+        rows = [[(v if v != "" else None) for v in row] for row in r]
+    q = f"INSERT INTO {table} ({','.join(header)}) VALUES ({','.join('?' * len(header))})"
+    con.executemany(q, rows)
+    print(table, len(rows), "rows loaded")
+con.commit()
+run_sql("02_clean_views.sql")
+run_sql("08_dashboard_views.sql")
+
+os.makedirs(os.path.join(ROOT, "dashboard"), exist_ok=True)
+for view in ["v_kpi_summary", "v_daily_activity", "v_funnel_sessions", "v_monthly_summary",
+             "v_payment_method_month", "v_channel_summary", "v_dq_summary"]:
+    cur = con.execute(f"SELECT * FROM {view}")
+    cols = [d[0] for d in cur.description]
+    with open(os.path.join(ROOT, "dashboard", f"{view}.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(cols); w.writerows(cur.fetchall())
+    print("exported", view)
+con.close()
