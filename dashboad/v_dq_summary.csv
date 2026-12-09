@@ -1,0 +1,12 @@
+dataset,status,row_count
+events,1 Orphan user ID,20
+events,2 Timestamp outside data window,18
+events,3 Session excluded (before signup),55
+events,4 Duplicate event,367
+events,5 Clean,36750
+orders,1 Orphan user ID,8
+orders,2 Missing or invalid order value,13
+orders,3 Unexpected status,3
+orders,4 Clean,2055
+sessions,2 Session before signup,15
+sessions,3 Clean,10555

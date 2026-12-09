@@ -1,0 +1,2 @@
+total_users,active_users,total_sessions,delivered_orders,session_conversion_pct,cart_abandonment_pct,payment_success_pct,purchasing_customers,repeat_customers,repeat_purchase_rate_pct,avg_order_value
+3000,2999,10555,1857,19.8,48.8,90.4,1058,411,38.8,377.92

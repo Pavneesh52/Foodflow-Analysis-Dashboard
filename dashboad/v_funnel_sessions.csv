@@ -1,0 +1,6 @@
+step,stage,sessions
+1,App open,10542
+2,Restaurant view,9297
+3,Add to cart,4076
+4,Checkout started,2410
+5,Payment completed,2088
